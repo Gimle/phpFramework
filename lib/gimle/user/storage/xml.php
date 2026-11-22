@@ -336,6 +336,13 @@ class Xml extends \gimle\user\UserBase
 		return self::xmlToUser($user, new User());
 	}
 
+	public function reload ()
+	{
+		$sxml = SimpleXmlElement::open(self::getXmlLocation(), '<users/>');
+		$user = current($sxml->xpath('/users/user[@id=' . $this->id . ']'));
+		self::xmlToUser($user, $this);
+	}
+
 	public static function deleteUser (int $id): bool
 	{
 		$sxml = SimpleXmlElement::open(self::getXmlLocation(), '<users/>');

@@ -120,28 +120,34 @@ function sub_path (?string $dir, bool $urldecode = true): ?string
  * @param bool $deleteRoot Also delete the root directory (Default: false)
  * @return array The paths of the deleted files
  */
-function clear_dir ($path, $deleteRoot = false): array
+function clear_dir (string $path, bool $deleteRoot = false): array
 {
 	$result = [
 		'dir' => [],
 		'file' => [],
 	];
-	$files = glob(rtrim(str_replace('\\', '\\\\', $path), DIRECTORY_SEPARATOR) . DIRECTORY_SEPARATOR . '*');
-	foreach ($files as $file) {
-		if ((is_dir($file)) && (!is_link($file))) {
-			$res = clear_dir($file, true);
-			$result['dir'] = $result['dir'] + $res['dir'];
-			$result['file'] = $result['file'] + $res['file'];
+
+	if ((!is_dir($path)) || (is_link($path))) {
+		return $result;
+	}
+
+	$items = new FilesystemIterator($path, FilesystemIterator::SKIP_DOTS | FilesystemIterator::CURRENT_AS_PATHNAME);
+
+	foreach ($items as $item) {
+		if ((is_dir($item)) && (!is_link($item))) {
+			$res = clear_dir($item, true);
+			$result['dir'] = array_merge($result['dir'], $res['dir']);
+			$result['file'] = array_merge($result['file'], $res['file']);
 		}
-		else {
-			unlink($file);
-			$result['file'][] = $file;
+		else if (unlink($item)) {
+			$result['file'][] = $item;
 		}
 	}
-	if ($deleteRoot === true) {
-		rmdir($path);
+
+	if (($deleteRoot === true) && (rmdir($path))) {
 		$result['dir'][] = $path;
 	}
+
 	return $result;
 }
 

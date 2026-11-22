@@ -45,9 +45,10 @@ abstract class UserBase
 	/* Status Constants */
 	public const CREATE_PENDING = 2; // After using eg oauth to authenticate, but required fields are not present to create the account
 	public const UPDATE_PENDING = 3; // The system now requires user data that the account is missing
-	public const LINK_PENDING = 4; // Another authentication method was used for an existing account email, waiting for verification
-	public const ACTIVE = 5; // The user is signed in normally
-	public const SUSPENDED = 6; // The account is suspended, and can not be used
+	public const CONFIRM_PENDING = 4; // The user has to confirm auth via eg 2fa
+	public const LINK_PENDING = 5; // Another authentication method was used for an existing account email, waiting for verification
+	public const ACTIVE = 6; // The user is signed in normally
+	public const SUSPENDED = 7; // The account is suspended, and can not be used
 
 	protected $id = null;
 	protected $status = null;
@@ -80,15 +81,7 @@ abstract class UserBase
 			$this->uses[] = $use;
 		}
 
-		if (!defined('gimle\\USERS_DIR')) {
-			if (MainConfig::exists('user.location')) {
-				define('gimle\\USERS_DIR', MainConfig::get('user.location') . 'users/');
-				}
-			else {
-				define('gimle\\USERS_DIR', MAIN_STORAGE_DIR . 'users/');
-			}
-		}
-
+		$this->setConst();
 		$this->callUses('init');
 	}
 
@@ -485,6 +478,7 @@ abstract class UserBase
 
 	protected function updateAi (int $newid)
 	{
+		$this->setConst();
 		if (!file_exists(USERS_DIR)) {
 			mkdir(USERS_DIR);
 		}
@@ -493,6 +487,19 @@ abstract class UserBase
 
 	protected function getAi (): int
 	{
+		$this->setConst();
 		return (int) loadFile(USERS_DIR . 'userid.txt', '1');
+	}
+
+	private function setConst ()
+	{
+		if (!defined('gimle\\USERS_DIR')) {
+			if (MainConfig::exists('user.location')) {
+				define('gimle\\USERS_DIR', MainConfig::get('user.location') . 'users/');
+				}
+			else {
+				define('gimle\\USERS_DIR', MAIN_STORAGE_DIR . 'users/');
+			}
+		}
 	}
 }
