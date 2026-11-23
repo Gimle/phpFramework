@@ -131,7 +131,7 @@ function clear_dir (string $path, bool $deleteRoot = false): array
 		return $result;
 	}
 
-	$items = new FilesystemIterator($path, FilesystemIterator::SKIP_DOTS | FilesystemIterator::CURRENT_AS_PATHNAME);
+	$items = new \FilesystemIterator($path, \FilesystemIterator::SKIP_DOTS | \FilesystemIterator::CURRENT_AS_PATHNAME);
 
 	foreach ($items as $item) {
 		if ((is_dir($item)) && (!is_link($item))) {
