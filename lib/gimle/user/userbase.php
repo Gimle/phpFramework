@@ -50,6 +50,11 @@ abstract class UserBase
 	public const ACTIVE = 6; // The user is signed in normally
 	public const SUSPENDED = 7; // The account is suspended, and can not be used
 
+	public const DISABLED = null;
+	public const AVAILABLE = 2;
+	public const ENCOURAGED = 3;
+	public const REQUIRED = 4;
+
 	protected $id = null;
 	protected $status = null;
 	protected $uid = null;
@@ -62,6 +67,9 @@ abstract class UserBase
 	protected $created = null;
 	protected $isFirstLogin = null;
 	protected $loginPerformed = null;
+
+	protected $totp = self::DISABLED;
+	protected $totpAlways = false;
 
 	protected $groups = [];
 
@@ -140,14 +148,8 @@ abstract class UserBase
 
 	public function __get (string $property)
 	{
-		if (in_array($property, ['id', 'uses', 'groups', 'created', 'firstName', 'middleName', 'firstNames', 'lastName', 'fullName', 'email', 'auth', 'activeLdap', 'authLoadTypes'])) {
+		if (in_array($property, ['id', 'uses', 'groups', 'created', 'firstName', 'middleName', 'firstNames', 'lastName', 'fullName', 'email', 'auth', 'activeLdap', 'authLoadTypes', 'status', 'totp', 'totpAlways'])) {
 			return $this->$property;
-		}
-		else if ($property === 'status') {
-			if ($this->id !== null) {
-				return self::ACTIVE;
-			}
-			return $this->status;
 		}
 	}
 
