@@ -5,6 +5,8 @@ namespace gimle\user\trick\auth;
 use \gimle\Exception;
 use \gimle\Config;
 
+use function \gimle\sp;
+
 trait Local
 {
 	public function initLocal ()
@@ -22,6 +24,12 @@ trait Local
 				if (password_verify($password, $auth['password'])) {
 					if ((Config::get('user.auth.local.verification') === 'require') && (!isset($auth['verified']))) {
 						throw new Exception('E-Mail verification required', self::VERIFICATION_REQUIRED);
+					}
+					if ($this->totp === static::REQUIRED) {
+						$this->status = static::CONFIRM_PENDING;
+					}
+					else {
+						$this->status = static::ACTIVE;
 					}
 					$this->auth['local'][$index]['last_used'] = $this->asDateTime();
 					return true;
