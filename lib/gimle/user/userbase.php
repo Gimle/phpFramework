@@ -241,7 +241,9 @@ abstract class UserBase
 	{
 		if (isset($_SESSION['gimle']['user'])) {
 			if ($reload === true) {
+				$status = $_SESSION['gimle']['user']->status;
 				$_SESSION['gimle']['user'] = User::getUser($_SESSION['gimle']['user']->id);
+				$_SESSION['gimle']['user']->status = $status;
 			}
 			return $_SESSION['gimle']['user'];
 		}
