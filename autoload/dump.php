@@ -228,6 +228,9 @@ function var_dump ($var, array $mode = []): ?string
 		elseif (is_bool($var)) {
 			echo ' ' . colorize('=', 'black', $mode['background'], $mode['mode']) . ' ' . colorize('Boolean', 'gray', $mode['background'], $mode['mode']) . ' ' . colorize(($var === true ? 'true' : 'false'), 'bool', $mode['background'], $mode['mode']);
 		}
+		elseif ((is_float($var)) && (is_nan($var))) {
+			echo ' ' . colorize('=', 'black', $mode['background'], $mode['mode']) . ' ' . colorize('NaN', 'float', $mode['background'], $mode['mode']);
+		}
 		elseif (is_callable($var, false, $callableName)) {
 			echo ' ' . colorize('=', 'black', $mode['background'], $mode['mode']) . ' ' . colorize($callableName . ' *CALLABLE*', 'recursion', $mode['background'], $mode['mode']);
 		}
