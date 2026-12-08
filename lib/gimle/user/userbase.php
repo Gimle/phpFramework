@@ -70,6 +70,7 @@ abstract class UserBase
 
 	protected $totp = self::DISABLED;
 	protected $totpAlways = false;
+	protected $totpRemember = null;
 
 	protected $groups = [];
 
@@ -142,13 +143,14 @@ abstract class UserBase
 		}
 		else if ($property === 'status') {
 			$this->status = $value;
+			return;
 		}
 		throw new Exception('Can not set user property: ' . $property);
 	}
 
 	public function __get (string $property)
 	{
-		if (in_array($property, ['id', 'uses', 'groups', 'created', 'firstName', 'middleName', 'firstNames', 'lastName', 'fullName', 'email', 'auth', 'activeLdap', 'authLoadTypes', 'status', 'totp', 'totpAlways'])) {
+		if (in_array($property, ['id', 'uses', 'groups', 'created', 'firstName', 'middleName', 'firstNames', 'lastName', 'fullName', 'email', 'auth', 'activeLdap', 'authLoadTypes', 'status', 'totp', 'totpAlways', 'totpRemember'])) {
 			return $this->$property;
 		}
 	}
@@ -394,6 +396,16 @@ abstract class UserBase
 			return true;
 		}
 		return false;
+	}
+
+	public function setTotp (string $secret, int $counter)
+	{
+		$this->auth['totp'][0] = ['secret' => $secret, 'counter' => $counter];
+	}
+
+	public function setTotpCounter (int $counter)
+	{
+		$this->auth['totp'][0]['counter'] = $counter;
 	}
 
 	public function getRecoverToken (string $email): ?string
