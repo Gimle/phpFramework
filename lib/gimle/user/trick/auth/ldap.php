@@ -29,6 +29,12 @@ trait Ldap
 			if ($this->loginLdapServer($server, $email, $password, $save) === true) {
 				foreach ($this->auth['ldap'] as $index => $test) {
 					if (($test['server'] === $server) && ($test['email'] === $email)) {
+						if ($this->totp === static::REQUIRED) {
+							$this->status = static::CONFIRM_PENDING;
+						}
+						else {
+							$this->status = static::ACTIVE;
+						}
 						$this->auth['ldap'][$index]['last_used'] = $this->asDateTime();
 						if ($save !== false) {
 							$this->save();
